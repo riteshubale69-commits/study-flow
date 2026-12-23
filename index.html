@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="StudyFlow student planner: organize tasks, PDFs and daily routines.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>StudyFlow Student Planner</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#19263c;--line:#293852;--text:#edf3ff;--muted:#9aabc4;--accent:#7c9cff;--green:#54d6a0;--red:#ff7887}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#1b2c4b 0,#0b1220 42%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:#081225;font-weight:700}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#4a2330;color:#ffdce1}button:disabled{opacity:.5;cursor:not-allowed}
+header{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1150px;margin:auto}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#82a2ff,#6ee7c1);display:grid;place-items:center;color:#101827;font-weight:900;font-size:22px}.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:2px 0 0}
+#clock{text-align:right;color:var(--muted);font-size:12px}#clock strong{display:block;color:var(--text);font-size:14px}
+.layout{max-width:1150px;margin:auto;padding:10px 18px 100px;display:grid;grid-template-columns:220px 1fr;gap:18px}
+nav{background:rgba(18,29,48,.85);border:1px solid var(--line);border-radius:18px;padding:12px;height:max-content;position:sticky;top:12px}
+nav button{width:100%;text-align:left;margin:3px 0;background:transparent;color:var(--muted);font-weight:600}nav button.active,nav button:hover{background:var(--panel2);color:var(--text)}
+main{min-width:0}.page{display:none}.page.active{display:block}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 18px;flex-wrap:wrap}.heading h2{margin:0;font-size:25px}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:rgba(18,29,48,.9);border:1px solid var(--line);border-radius:18px;padding:17px}.card small{color:var(--muted)}.number{font-size:28px;font-weight:800;margin-top:7px}.panel{margin-bottom:14px}.panel h3{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}input[type=text],input[type=time],input[type=date],input[type=search]{background:#0c1728;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-width:0}input:focus{outline:2px solid #7c9cff66;border-color:var(--accent)}
+.list{display:grid;gap:9px}.item{display:flex;align-items:center;gap:10px;background:#0e192b;border:1px solid var(--line);border-radius:13px;padding:11px}.item.done .tasktext{text-decoration:line-through;color:var(--muted)}.item input[type=checkbox]{width:19px;height:19px;accent-color:var(--green)}.tasktext{flex:1;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);display:block;margin-top:3px}.empty{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:13px}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.filecard{background:#0e192b;border:1px solid var(--line);padding:14px;border-radius:14px}.filecard strong{display:block;margin-bottom:5px}.filecard small{color:var(--muted)}
+.progress{height:8px;background:#26354d;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#7c9cff,#54d6a0);width:0}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:12px;color:var(--green);min-height:18px;margin-top:8px}
+.bottomnav{display:none}.hidden{display:none!important}
+@media(max-width:720px){.layout{display:block;padding:8px 12px 90px}nav{display:none}header{padding:14px 14px 8px}.cards{grid-template-columns:repeat(3,1fr);gap:8px}.card{padding:12px}.number{font-size:23px}.heading h2{font-size:22px}.bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101b2d;border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:5;justify-content:space-around}.bottomnav button{background:transparent;color:var(--muted);padding:7px 4px;font-size:11px;display:grid;gap:3px;justify-items:center}.bottomnav button.active{color:var(--accent)}.bottomnav span{font-size:17px}}
+@media(min-width:721px){.bottomnav{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">S</div><div><h1>StudyFlow</h1><p>Your study life, organized.</p></div></div>
+ <div id="clock"><strong id="timeNow">--:--</strong><span id="dateNow">Loading date…</span></div>
+</header>
+<div class="layout">
+<nav id="sideNav">
+ <button class="active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
+ <button data-page="files">☷ &nbsp; Task Files</button>
+ <button data-page="pdfs">▤ &nbsp; PDF Library</button>
+ <button data-page="routine">◷ &nbsp; Daily Routine</button>
+</nav>
+<main>
+<section class="page active" id="dashboard">
+ <div class="heading"><div><h2>Dashboard</h2><div class="sub">A clear plan makes studying easier.</div></div><button onclick="go('files')">＋ New task file</button></div>
+ <div class="cards">
+  <div class="card"><small>Today's tasks</small><div class="number" id="todayCount">0</div></div>
+  <div class="card"><small>Completed</small><div class="number" id="doneCount">0</div></div>
+  <div class="card"><small>PDF notes</small><div class="number" id="pdfCount">0</div></div>
+ </div>
+ <div class="panel"><h3>Today's progress</h3><div id="progressText" class="sub">No tasks added for today yet.</div><div class="progress"><span id="progressBar"></span></div></div>
+ <div class="panel"><div class="heading"><h3>Today's tasks</h3><button class="secondary" onclick="go('files')">View task files</button></div><div id="todayPreview" class="list"></div></div>
+ <div class="panel"><h3>Quick reminder</h3><div class="sub">Add your subjects as PDF files in the PDF Library. Create a separate task file for each study day.</div></div>
+</section>
+<section class="page" id="files">
+ <div class="heading"><div><h2>Task Files</h2><div class="sub">Create one checklist for each date.</div></div></div>
+ <div class="panel"><h3>Create a day-wise task file</h3><div class="row"><input type="date" id="newFileDate"><button onclick="createFile()">Create / Open file</button></div><div class="status" id="fileStatus"></div></div>
+ <div id="fileList" class="filegrid"></div>
+ <div class="panel hidden" id="openedFilePanel"><div class="heading"><div><h3 id="openedTitle">Tasks</h3><div class="sub" id="openedSubtitle"></div></div><button class="secondary" onclick="closeFile()">Close</button></div>
+  <div class="row"><input class="grow" type="text" id="taskInput" placeholder="Write a task…" maxlength="180"><input type="time" id="taskTime"><button onclick="addTask()">Add task</button></div>
+  <div class="status" id="taskStatus"></div><div class="list" id="openedTasks" style="margin-top:12px"></div>
+ </div>
+</section>
+<section class="page" id="pdfs">
+ <div class="heading"><div><h2>PDF Library</h2><div class="sub">Store subject notes and open them whenever you need.</div></div></div>
+ <div class="panel"><h3>Upload a PDF from your phone</h3><input type="file" id="pdfInput" accept="application/pdf,.pdf"><div class="row" style="margin-top:10px"><button onclick="uploadPDF()">Upload PDF</button><span class="note">PDF only · Maximum 25 MB each</span></div><div class="status" id="uploadStatus"></div></div>
+ <div class="panel"><div class="row"><h3 class="grow" style="margin:0">Saved PDFs</h3><input type="search" id="pdfSearch" placeholder="Search PDFs…" oninput="renderPDFs()"></div><div id="pdfList" class="list" style="margin-top:12px"></div></div>
+</section>
+<section class="page" id="routine">
+ <div class="heading"><div><h2>Daily Routine</h2><div class="sub">Build a steady daily schedule.</div></div></div>
+ <div class="panel"><h3>Add a routine activity</h3><div class="row"><input type="text" id="routineText" class="grow" placeholder="e.g. Mathematics revision"><input type="time" id="routineTime"><button onclick="addRoutine()">Add</button></div><div class="status" id="routineStatus"></div></div>
+ <div class="panel"><div class="row"><h3 class="grow">Your routine</h3><input type="date" id="routineDate" onchange="renderRoutine()"></div><div id="routineList" class="list" style="margin-top:12px"></div></div>
+</section>
+</main>
+</div>
+<div class="bottomnav" id="bottomNav">
+ <button class="active" data-page="dashboard"><span>⌂</span>Home</button>
+ <button data-page="files"><span>☷</span>Tasks</button>
+ <button data-page="pdfs"><span>▤</span>PDFs</button>
+ <button data-page="routine"><span>◷</span>Routine</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let dayFiles=read('sfDayFiles',[]), routines=read('sfRoutines',[]), openedId=null, db=null;
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='dashboard')renderDashboard();if(page==='files')renderFiles();if(page==='pdfs')renderPDFs();if(page==='routine')renderRoutine();window.scrollTo(0,0)}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+function clock(){const d=new Date();$('timeNow').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('dateNow').textContent=d.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+setInterval(clock,1000);clock();
+$('newFileDate').value=today();$('routineDate').value=today();
+function createFile(){const date=$('newFileDate').value;if(!date){$('fileStatus').textContent='Choose a date first.';return}let f=dayFiles.find(x=>x.date===date);if(!f){f={id:Date.now(),date,tasks:[]};dayFiles.push(f);write('sfDayFiles',dayFiles)}$('fileStatus').textContent='Day file ready.';openFile(f.id);renderFiles();renderDashboard()}
+function renderFiles(){$('fileList').innerHTML=dayFiles.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(f=>`<div class="filecard"><strong>📅 ${safe(f.date)}</strong><small>${f.tasks.length} tasks · ${f.tasks.filter(t=>t.done).length} completed</small><div class="row" style="margin-top:12px"><button onclick="openFile(${f.id})">Open</button><button class="danger" onclick="deleteFile(${f.id})">Delete</button></div></div>`).join('')||'<div class="empty">No task files yet. Create one for a date.</div>'}
+function openFile(id){openedId=id;const f=dayFiles.find(x=>x.id===id);if(!f)return;$('openedFilePanel').classList.remove('hidden');$('openedTitle').textContent='Tasks for '+f.date;$('openedSubtitle').textContent='Tick each task when it is complete.';renderOpenedTasks();$('taskInput').focus()}
+function closeFile(){openedId=null;$('openedFilePanel').classList.add('hidden')}
+function addTask(){const text=$('taskInput').value.trim();if(!text){$('taskStatus').textContent='Enter a task first.';return}const f=dayFiles.find(x=>x.id===openedId);if(!f)return;f.tasks.push({id:Date.now()+Math.random(),text,time:$('taskTime').value,done:false});write('sfDayFiles',dayFiles);$('taskInput').value='';$('taskTime').value='';$('taskStatus').textContent='Task added.';renderOpenedTasks();renderFiles();renderDashboard()}
+function toggleTask(fid,tid){const f=dayFiles.find(x=>x.id===fid),t=f?.tasks.find(x=>x.id===tid);if(t)t.done=!t.done;write('sfDayFiles',dayFiles);renderOpenedTasks();renderFiles();renderDashboard()}
+function deleteTask(fid,tid){const f=dayFiles.find(x=>x.id===fid);if(!f)return;f.tasks=f.tasks.filter(x=>x.id!==tid);write('sfDayFiles',dayFiles);renderOpenedTasks();renderFiles();renderDashboard()}
+function renderOpenedTasks(){const f=dayFiles.find(x=>x.id===openedId);if(!f)return;$('openedTasks').innerHTML=f.tasks.map(t=>`<div class="item ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${f.id},${t.id})"><div class="tasktext">${safe(t.text)}${t.time?`<span class="meta">⏰ ${safe(t.time)}</span>`:''}</div><button class="danger" onclick="deleteTask(${f.id},${t.id})">×</button></div>`).join('')||'<div class="empty">No tasks in this day file yet.</div>'}
+function deleteFile(id){if(!confirm('Delete this day file and all its tasks?'))return;dayFiles=dayFiles.filter(f=>f.id!==id);write('sfDayFiles',dayFiles);if(openedId===id)closeFile();renderFiles();renderDashboard()}
+function renderDashboard(){const f=dayFiles.find(x=>x.date===today()),tasks=f?.tasks||[],done=tasks.filter(t=>t.done).length;$('todayCount').textContent=tasks.length;$('doneCount').textContent=done;$('progressText').textContent=tasks.length?`${done} of ${tasks.length} tasks completed (${Math.round(done/tasks.length*100)}%).`:'No tasks added for today yet.';$('progressBar').style.width=tasks.length?(done/tasks.length*100)+'%':'0%';$('todayPreview').innerHTML=tasks.map(t=>`<div class="item ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${f.id},${t.id})"><div class="tasktext">${safe(t.text)}${t.time?`<span class="meta">${safe(t.time)}</span>`:''}</div></div>`).join('')||'<div class="empty">Create today's task file to see your tasks here.</div>';countPDFs()}
+function addRoutine(){const text=$('routineText').value.trim(),time=$('routineTime').value,date=$('routineDate').value;if(!text||!date){$('routineStatus').textContent='Enter an activity and choose a date.';return}routines.push({id:Date.now()+Math.random(),date,text,time,done:false});write('sfRoutines',routines);$('routineText').value='';$('routineTime').value='';$('routineStatus').textContent='Routine activity added.';renderRoutine()}
+function renderRoutine(){const date=$('routineDate').value;const list=routines.filter(r=>r.date===date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));$('routineList').innerHTML=list.map(r=>`<div class="item ${r.done?'done':''}"><input type="checkbox" ${r.done?'checked':''} onchange="toggleRoutine(${r.id})"><div class="tasktext">${safe(r.text)}<span class="meta">${safe(r.time||'Time not set')}</span></div><button class="danger" onclick="deleteRoutine(${r.id})">×</button></div>`).join('')||'<div class="empty">No routine activities for this date.</div>'}
+function toggleRoutine(id){const r=routines.find(x=>x.id===id);if(r)r.done=!r.done;write('sfRoutines',routines);renderRoutine()}
+function deleteRoutine(id){routines=routines.filter(x=>x.id!==id);write('sfRoutines',routines);renderRoutine()}
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(Error('This browser does not support local PDF storage.'));return}const req=indexedDB.open('StudyFlowPDFs',1);req.onupgradeneeded=()=>req.result.createObjectStore('pdfs',{keyPath:'id',autoIncrement:true});req.onsuccess=()=>{db=req.result;resolve(db)};req.onerror=()=>reject(req.error)})}
+function pdfStore(mode='readonly'){return db.transaction('pdfs',mode).objectStore('pdfs')}
+async function uploadPDF(){const file=$('pdfInput').files[0];if(!file){$('uploadStatus').textContent='Choose a PDF first.';return}if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){$('uploadStatus').textContent='Please choose a PDF file.';return}if(file.size>25*1024*1024){$('uploadStatus').textContent='File is larger than 25 MB.';return}try{await openDB();await new Promise((res,rej)=>{const req=pdfStore('readwrite').add({name:file.name,size:file.size,blob:file,added:new Date().toISOString()});req.onsuccess=res;req.onerror=()=>rej(req.error)});$('uploadStatus').textContent='PDF saved on this device.';$('pdfInput').value='';renderPDFs();countPDFs()}catch(e){$('uploadStatus').textContent='Could not save PDF: '+e.message}}
+async function getPDFs(){await openDB();return new Promise((res,rej)=>{const req=pdfStore().getAll();req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}
+async function renderPDFs(){const target=$('pdfList');try{const all=await getPDFs(),q=($('pdfSearch').value||'').toLowerCase();const list=all.filter(p=>p.name.toLowerCase().includes(q));target.innerHTML=list.map(p=>`<div class="item"><div class="tasktext">📄 ${safe(p.name)}<span class="meta">${(p.size/1024/1024).toFixed(2)} MB</span></div><button onclick="openPDF(${p.id})">Open</button><button class="danger" onclick="deletePDF(${p.id})">×</button></div>`).join('')||'<div class="empty">No PDFs saved yet. Upload your first subject PDF.</div>'}catch(e){target.innerHTML='<div class="empty">PDF storage is not available in this browser context. Try the installed app or Chrome.</div>'}}
+async function openPDF(id){try{const all=await getPDFs(),p=all.find(x=>x.id===id);if(!p)return;const url=URL.createObjectURL(p.blob);const tab=window.open(url,'_blank');if(!tab){const a=document.createElement('a');a.href=url;a.download=p.name;a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){alert('Could not open this PDF: '+e.message)}}
+async function deletePDF(id){if(!confirm('Delete this PDF from your library?'))return;try{await openDB();await new Promise((res,rej)=>{const req=pdfStore('readwrite').delete(id);req.onsuccess=res;req.onerror=()=>rej(req.error)});renderPDFs();countPDFs()}catch(e){alert(e.message)}}
+async function countPDFs(){try{$('pdfCount').textContent=(await getPDFs()).length}catch{$('pdfCount').textContent='—'}}
+renderFiles();renderDashboard();renderRoutine();
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker registration failed:',err)))}
+</script>
+</body>
+</html>
